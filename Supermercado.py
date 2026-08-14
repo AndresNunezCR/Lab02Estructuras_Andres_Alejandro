@@ -1,287 +1,393 @@
-#ESTRUCTURAS DE DATOS TAREA 01 | Andres Nunez y Alejando Hernandez | Listas Doblemente enlazadas, pilas y colas 
-
-class Producto:
-    def __init__(self, id, nombre, precio, pais, existencias):
-        self.id = id 
-        self.nombre = nombre 
-        self.precio = precio 
-        self.pais = pais 
-        self.existencias = existencias 
-
-class Nodo():
-    def __init__(self, producto):
-        self.producto = producto 
-        self.siguiente = None 
-        self.anterior = None 
+#ESTRUCTURAS DE DATOS Laboratorio #02 | Andres Nunez y Alejando Hernandez | Listas Doblemente enlazadas 
 
 
-class ListaDoblementeEnlazada():
+
+
+
+class Nodo:
+    def __init__(self, nombre):
+        self.nombre = nombre
+        self.siguiente = None
+        self.anterior = None
+
+
+
+class ListaDoblementeEnlazada:
     def __init__(self):
-        self.cabeza = None 
-        self.cola = None 
-        self.tamano = 0 
+        self.cabeza = None
+        self.cola = None
+        self.tamano = 0
 
+    
     def listaVacia(self):
-        return self.cabeza is None #si cabeza es NONE, no existe ningun nodo 
+        return self.cabeza is None
 
-        #IngresarProducto -> 2 casos (lista vacia y normal)
+    
+    def cantidadElementos(self):
+        return self.tamano
 
-    def ingresarProducto(self, producto): 
-        nuevo = Nodo(producto)
+    
+    def insertarInicio(self, nombre):
+        nuevo = Nodo(nombre)
 
         if self.listaVacia():
-            self.cabeza = nuevo 
-            self.cola = nuevo 
-
+            self.cabeza = nuevo
+            self.cola = nuevo
         else:
-            nuevo.anterior = self.cola      #el nuevo nuevo apunta hacia atras con la cola 
-            self.cola.siguiente = nuevo     #cola apunta hacia adelante al nuevo nodp
+            nuevo.siguiente = self.cabeza   
+            self.cabeza.anterior = nuevo  
+            self.cabeza = nuevo             
 
-            self.cola = nuevo #ahora nuevo es la cola 
+        self.tamano += 1
 
-        self.tamano = self.tamano + 1 #aumento tamano 
+    
+    def insertarFinal(self, nombre):
+        nuevo = Nodo(nombre)
 
+        if self.listaVacia():
+            self.cabeza = nuevo
+            self.cola = nuevo
+        else:
+            nuevo.anterior = self.cola        
+            self.cola.siguiente = nuevo       
+            self.cola = nuevo                
 
-    #BUSCAR PRODUCTO POR ID 
+        self.tamano += 1
 
-    def buscarProducto(self,id):
-        actual = self.cabeza 
+    
+    def insertarMedio(self, posicion, nombre):
+        if posicion <= 0:
+            self.insertarInicio(nombre)
+            return
 
-        while actual is not None:
-            if actual.producto.id == id:
-                return actual.producto
-            actual = actual.siguiente 
+        if posicion >= self.tamano:
+            self.insertarFinal(nombre)
+            return
 
-        return None 
+        nuevo = Nodo(nombre)
+        actual = self.cabeza
 
-    #ELIMINAR PRODUCTO POR ID 
+        # avanza hasta la posicion
+        for i in range(posicion):
+            actual = actual.siguiente
 
-    def eliminarProducto(self, id):
-        actual = self.cabeza 
+        nuevo.anterior = actual.anterior
+        nuevo.siguiente = actual
 
-        while actual is not None and actual.producto.id != id:
-            actual = actual.siguiente 
+        actual.anterior.siguiente = nuevo
+        actual.anterior = nuevo
 
-        if actual is None:
-            print("Producto no encontrado")
-            return 
+        self.tamano += 1
 
-        #si estamos eliminando la CABEZA, cabeza pasa al siguiente nodo osea desconcetamos 
-        if actual == self.cabeza:
-            self.cabeza = actual.siguiente  
-# --------------
-        # Si todavía quedaron nodos...
-            if self.cabeza is not None:
+    
+    def eliminarInicio(self):
+        if self.listaVacia():
+            print("La lista esta vacia")
+            return
 
-                # La nueva cabeza ya no tiene anterior.
-                self.cabeza.anterior = None
-            else:
-                # Si no quedó ningún nodo,
-                # también debemos limpiar la cola.
-                self.cola = None
-        # Si estamos eliminando la cola...
-        elif actual == self.cola:
-            # La cola pasa al nodo anterior.
-            self.cola = actual.anterior
+        if self.cabeza == self.cola:
+            self.cabeza = None
+            self.cola = None
+        else:
+            self.cabeza = self.cabeza.siguiente
+            self.cabeza.anterior = None
 
-            # La nueva cola ya no tiene siguiente.
+        self.tamano -= 1
+        print("Nombre eliminado correctamente")
+
+    def eliminarFinal(self):
+        if self.listaVacia():
+            print("La lista esta vacia")
+            return
+
+        if self.cabeza == self.cola:
+            self.cabeza = None
+            self.cola = None
+        else:
+            self.cola = self.cola.anterior
             self.cola.siguiente = None
 
-        # Si estamos eliminando un nodo del medio...
-        else:
-
-            # El nodo anterior salta al nodo eliminado y apunta directamente al siguiente.
-            actual.anterior.siguiente = actual.siguiente
-            # El nodo siguiente también salta al eliminado y apunta directamente al anterior.
-
-            actual.siguiente.anterior = actual.anterior
-        # Como eliminamos un nodo, reducimos el tamaño.
         self.tamano -= 1
-        print("Producto eliminado correctamente")
+        print("Nombre eliminado correctamente")
 
-        #mostrar productos RECURSIVAMENTE 
-    def mostrarRecursivamente(self, actual=None, primera=True):
+    
+    def eliminarMedio(self, posicion):
+        if self.listaVacia():
+            print("La lista esta vacia")
+            return
 
-        #la primera vez, empezamos desde cabeza 
-        if primera:
-            actual = self.cabeza 
+        if posicion < 0 or posicion >= self.tamano:
+            print("Posicion invalida")
+            return
 
-        #caso base (final)
-        if actual is None:
-            return 
+        if posicion == 0:
+            self.eliminarInicio()
+            return
 
-        print(
-            "ID:", actual.producto.id,
-            "| Nombre:", actual.producto.nombre,
-            "| Precio:", actual.producto.precio,
-            "| País:", actual.producto.pais,
-            "| Existencias:", actual.producto.existencias
+        if posicion == self.tamano - 1:
+            self.eliminarFinal()
+            return
+
+        actual = self.cabeza
+
+        # avanza hasta el nodo
+        for i in range(posicion):
+            actual = actual.siguiente
+
+        
+        actual.anterior.siguiente = actual.siguiente
+        actual.siguiente.anterior = actual.anterior
+
+        self.tamano -= 1
+        print("Nombre eliminado correctamente")
+
+    
+    def imprimirAdelante(self):
+        actual = self.cabeza
+
+        while actual is not None:
+            print(actual.nombre, end="")
+
+            if actual.siguiente is not None:
+                print(" <-> ", end="")
+
+            actual = actual.siguiente
+
+        print()
+
+   
+    def imprimirAtras(self):
+        actual = self.cola
+
+        while actual is not None:
+            print(actual.nombre, end="")
+
+            if actual.anterior is not None:
+                print(" <-> ", end="")
+
+            actual = actual.anterior
+
+        print()
+
+  
+    def buscarNombre(self, nombreBuscado):
+        actual = self.cabeza
+        posicion = 0
+        posiciones = []
+
+        while actual is not None:
+            if actual.nombre.lower() == nombreBuscado.lower():
+                posiciones.append(posicion)
+
+            actual = actual.siguiente          # avanza al siguiente nodo
+            posicion += 1
+
+        return posiciones
+
+   
+    def sustituir(self, posicion, nuevaPalabra):
+        if posicion < 0 or posicion >= self.tamano:
+            return False
+
+        actual = self.cabeza
+
+        
+        for i in range(posicion):
+            actual = actual.siguiente
+
+        actual.nombre = nuevaPalabra         
+        return True
+
+    # ORDENAR ALFABETICAMENTE LA LISTA
+    def ordenar(self):
+        if self.cabeza is None:
+            return
+
+        huboCambio = True
+
+        # ordenamiento burbuja
+        while huboCambio:
+            huboCambio = False
+            actual = self.cabeza
+
+            while actual.siguiente is not None:
+                siguiente = actual.siguiente
+
+                # compara los nombres
+                if actual.nombre.lower() > siguiente.nombre.lower():
+                    actual.nombre, siguiente.nombre = siguiente.nombre, actual.nombre
+                    huboCambio = True
+
+                actual = actual.siguiente
+
+    # PASAR LA LISTA A TEXTO PARA EL REPORTE
+    def listaComoTexto(self):
+        actual = self.cabeza
+        texto = ""
+
+        while actual is not None:
+            texto += actual.nombre
+
+            if actual.siguiente is not None:
+                texto += " <-> "
+
+            actual = actual.siguiente
+
+        return texto
+
+
+# CARGAR LOS DATOS DESDE EL ARCHIVO
+def cargarDatos(lista):
+    try:
+        with open("datos.txt", "r", encoding="utf-8") as archivo:
+            for linea in archivo:
+                nombre = linea.strip()
+
+                # evita lineas vacias
+                if nombre != "":
+                    lista.insertarFinal(nombre)
+
+        print("Lista cargada correctamente")
+        print("Cantidad de elementos:", lista.cantidadElementos())
+        return True
+
+    except FileNotFoundError:
+        print("Error: el archivo datos.txt no existe.")
+        return False
+
+
+# GENERAR EL ARCHIVO DE REPORTE
+def generarReporte(lista):
+    with open("Reporte.txt", "w", encoding="utf-8") as archivo:
+        archivo.write("====================================\n")
+        archivo.write(" REPORTE DE PALABRAS\n")
+        archivo.write("====================================\n\n")
+
+        archivo.write("Integrantes:\n")
+        archivo.write("Andres Nunez\n")
+        archivo.write("Alejandro Hernandez\n\n")
+
+        archivo.write(
+            "Cantidad de palabras: "
+            + str(lista.cantidadElementos())
+            + "\n\n"
         )
 
-        # aca la llamada recursiva, se repite 
-        self.mostrarRecursivamente(actual.siguiente, False)     
+        archivo.write("LISTA ACTUAL:\n")
+        archivo.write(lista.listaComoTexto() + "\n")
+
+    print("Reporte.txt generado correctamente")
 
 
-    #crear COLA de productos que NO TIENEN EXISTENCIAS 
-    def generarColaSinExistencias(self):
-        cola = Cola() 
-
-        actual = self.cabeza 
-
-        while actual is not None:
-            if actual.producto.existencias == 0:
-                cola.encolar(actual.producto)
-
-            actual = actual.siguiente 
-
-        return cola 
-
-
-    #DICCIONARIO CON : pais: frecuencia metodo 
-    def generarFrecuencias(self):
-        frecuencias = {}
-
-        actual = self.cabeza 
-
-        while actual is not None: 
-            pais = actual.producto.pais 
-
-            if pais in frecuencias:
-                frecuencias[pais] += 1
-
-            else : 
-                frecuencias[pais] = 1 
-
-            actual = actual.siguiente 
-
-        return frecuencias 
-
-
-    #REPORTE .txt -> lo que debe recuperar el supermercado (precio * existencias de cada producto)
-    def generarReporte(self, nombreArchivo="reporte.txt"):
-        actual = self.cabeza 
-        total = 0 
-
-        archivo = open(nombreArchivo, "w", encoding="utf-8") #se abre el archivo en modo escritura
-
-        while actual is not None:
-            subtotal = actual.producto.precio * actual.producto.existencias #precio * existencias de ese producto
-            total += subtotal 
-
-            archivo.write(
-                "ID: " + str(actual.producto.id) +
-                " | Nombre: " + actual.producto.nombre +
-                " | Subtotal: " + str(subtotal) + "\n"
-            )
-
-            actual = actual.siguiente 
-
-        archivo.write("\nTOTAL A RECUPERAR: " + str(total)) #suma de todos los subtotales
-
-        archivo.close() 
-
-        return total 
-
-
-#CLASE COLA -> la usa generarColaSinExistencias para armar la lista de compras
-class NodoCola():
-    def __init__(self, producto):
-        self.producto = producto 
-        self.siguiente = None 
-
-class Cola():
-    def __init__(self):
-        self.frente = None 
-        self.final = None 
-
-    def colaVacia(self):
-        return self.frente is None 
-
-    #ENCOLAR -> entra por el final
-    def encolar(self, producto):
-        nuevo = NodoCola(producto)
-
-        if self.colaVacia():
-            self.frente = nuevo 
-            self.final = nuevo 
-        else:
-            self.final.siguiente = nuevo 
-            self.final = nuevo 
-
-    #DESENCOLAR -> sale por el frente
-    def desencolar(self):
-        if self.colaVacia():
-            print("La cola esta vacia")
-            return None 
-
-        productoSaliente = self.frente.producto 
-        self.frente = self.frente.siguiente 
-
-        if self.frente is None:
-            self.final = None 
-
-        return productoSaliente 
-
-    def mostrar(self):
-        actual = self.frente 
-        while actual is not None:
-            print("ID:", actual.producto.id, "| Nombre:", actual.producto.nombre)
-            actual = actual.siguiente 
-
-
-#MENU -> ingresar, eliminar, buscar, cola sin existencias, frecuencias y reporte
+# MENU PRINCIPAL
 def menu():
     lista = ListaDoblementeEnlazada()
-    opcion = -1 
+
+    # carga los 100 nombres al iniciar
+    if not cargarDatos(lista):
+        return
+
+    opcion = -1
 
     while opcion != 0:
-        print("\n1. Ingresar producto")
-        print("2. Eliminar producto")
-        print("3. Buscar producto")
-        print("4. Ver cola de productos sin existencias") #productos con existencias en 0
-        print("5. Ver frecuencias por pais") #cuenta cuantos productos hay por pais
-        print("6. Generar reporte (archivo.txt)") #suma precio * existencias
+        print("\n========== MENU ==========")
+        print("1. Mostrar lista")
+        print("2. Buscar nombre")
+        print("3. Sustituir palabra")
+        print("4. Ordenar lista")
+        print("5. Insertar al inicio")
+        print("6. Insertar en una posicion")
+        print("7. Insertar al final")
+        print("8. Eliminar al inicio")
+        print("9. Eliminar en una posicion")
+        print("10. Eliminar al final")
+        print("11. Mostrar de cola a cabeza")
+        print("12. Generar Reporte.txt")
         print("0. Salir")
 
-        opcion = int(input("Elija una opcion: "))
+        try:
+            opcion = int(input("Elija una opcion: "))
+        except ValueError:
+            print("Ingrese una opcion numerica")
+            continue
 
         if opcion == 1:
-            id = int(input("ID: "))
-            nombre = input("Nombre: ")
-            precio = float(input("Precio: "))
-            pais = input("Pais de origen: ")
-            existencias = int(input("Existencias: "))
-
-            lista.ingresarProducto(Producto(id, nombre, precio, pais, existencias))
-            print("Producto ingresado correctamente")
+            print("\nLISTA:")
+            lista.imprimirAdelante()
 
         elif opcion == 2:
-            id = int(input("ID del producto a eliminar: "))
-            lista.eliminarProducto(id)
+            nombre = input("Digite el nombre que desea buscar: ")
+            posiciones = lista.buscarNombre(nombre)
+
+            if len(posiciones) > 0:
+                print("Nombre encontrado en la(s) posicion(es):", posiciones)
+            else:
+                print("Nombre no encontrado")
 
         elif opcion == 3:
-            id = int(input("ID del producto a buscar: "))
-            producto = lista.buscarProducto(id)
+            try:
+                posicion = int(input("Digite la posicion que desea sustituir: "))
+                nuevaPalabra = input("Digite la nueva palabra: ")
 
-            if producto is None:
-                print("Producto no encontrado")
-            else:
-                print("ID:", producto.id, "| Nombre:", producto.nombre,
-                      "| Precio:", producto.precio, "| País:", producto.pais,
-                      "| Existencias:", producto.existencias)
+                if lista.sustituir(posicion, nuevaPalabra):
+                    print("Palabra sustituida correctamente")
+                else:
+                    print("Posicion invalida")
+
+            except ValueError:
+                print("La posicion debe ser un numero entero")
 
         elif opcion == 4:
-            cola = lista.generarColaSinExistencias() #arma la cola a partir de la lista enlazada
-            cola.mostrar()
+            lista.ordenar()                    # ordena toda la lista
+            print("Lista ordenada correctamente")
+            lista.imprimirAdelante()
 
         elif opcion == 5:
-            print(lista.generarFrecuencias()) #imprime el diccionario pais:frecuencia
+            nombre = input("Digite el nombre: ")
+            lista.insertarInicio(nombre)
+            print("Nombre insertado correctamente")
 
         elif opcion == 6:
-            total = lista.generarReporte("reporte.txt")
-            print("Reporte generado en reporte.txt | Total a recuperar:", total)
+            try:
+                posicion = int(input("Digite la posicion: "))
+                nombre = input("Digite el nombre: ")
+                lista.insertarMedio(posicion, nombre)
+                print("Nombre insertado correctamente")
+            except ValueError:
+                print("La posicion debe ser un numero entero")
+
+        elif opcion == 7:
+            nombre = input("Digite el nombre: ")
+            lista.insertarFinal(nombre)
+            print("Nombre insertado correctamente")
+
+        elif opcion == 8:
+            lista.eliminarInicio()
+
+        elif opcion == 9:
+            try:
+                posicion = int(input("Digite la posicion que desea eliminar: "))
+                lista.eliminarMedio(posicion)
+            except ValueError:
+                print("La posicion debe ser un numero entero")
+
+        elif opcion == 10:
+            lista.eliminarFinal()
+
+        elif opcion == 11:
+            print("\nLISTA DE COLA A CABEZA:")
+            lista.imprimirAtras()
+
+        elif opcion == 12:
+            generarReporte(lista)
+
+        elif opcion == 0:
+            print("Programa finalizado")
+
+        else:
+            print("Opcion invalida")
 
 
+# MAIN
 if __name__ == "__main__":
     menu()
-             
